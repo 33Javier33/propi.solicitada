@@ -3757,7 +3757,7 @@
 
     window.fmtRecMonto = (inp) => {
         const v = inp.value.replace(/\D/g, '');
-        inp.value = v ? '$' + parseInt(v).toLocaleString('es-ES') : '';
+        inp.value = v ? '$' + parseInt(v, 10).toLocaleString('es-CL') : '';   // es-CL: también pone punto a los de 4 cifras ($5.000)
     };
 
     window.enviarRec = async () => {
@@ -4000,7 +4000,7 @@
     window.fmtEgresoMonto = (inp) => {
         setTimeout(() => { try { _egrTotalBilletes(); _egrPintarVerif(); } catch (e) {} }, 0);
         const v = inp.value.replace(/\D/g, '');
-        inp.value = v ? '$' + parseInt(v).toLocaleString('es-ES') : '';
+        inp.value = v ? '$' + parseInt(v, 10).toLocaleString('es-CL') : '';   // es-CL: también pone punto a los de 4 cifras ($5.000)
     };
 
     // ── «Verificación de billetes» ──────────────────────────────────────

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'boveda-personal-v208';
+const CACHE_NAME = 'boveda-personal-v209';
 
 const urlsToCache = [
     'index.html',

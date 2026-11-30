@@ -343,6 +343,10 @@ git push -u origin main
 
 ## Historial de Cambios
 
+#### 2026-11-30 — Montos con punto de miles también en 4 cifras (SW v209)
+
+- **Bug:** los campos de monto de «Recaudación del Día» y «Registro de Anticipo» se formateaban con `es-ES`, que no pone punto a los números de 4 cifras («$5000»). Ahora usan `es-CL` («$5.000»). La lectura ya tomaba solo los dígitos, así que el punto nunca se interpreta como decimal.
+
 #### 2026-11-27 — Registro de Anticipo: «Verificación de billetes», botón fijo y denominación resaltada (SW v208)
 
 - El **detalle del dinero recibido** (opcional) ahora está colapsado tras el botón **«💵 Verificación de billetes»**, que abre su propia ventana (`#modalVerifBilletes`) con la grilla.
