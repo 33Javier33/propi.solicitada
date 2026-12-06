@@ -751,6 +751,8 @@
                 </div>
                 <!-- Aviso de días sin ingreso (recaudación) — debajo de la tarjeta. Se llena desde refresh() -->
                 <div id="faltantesAvisoHome"></div>
+                <!-- Recaudaciones del período cargadas como «monto estimado» -->
+                <div id="estimadosAvisoHome"></div>
                 <!-- Accesos rápidos -->
                 <h3 style="font-family:Manrope,sans-serif;font-size:18px;font-weight:700;color:#e1e3e4;margin:0 0 14px;">Accesos Rápidos</h3>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;">
@@ -1588,7 +1590,12 @@
             <input type="date" id="recFecha" style="width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:14px;font-size:0.95rem;font-weight:600;color:#1e293b;background:#fff;box-sizing:border-box;margin-bottom:16px">
 
             <p style="font-size:0.68em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px">Monto</p>
-            <input type="tel" id="recMonto" placeholder="$0" oninput="fmtRecMonto(this)" style="width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:14px;font-size:1.1rem;font-weight:700;color:#1e293b;background:#fff;box-sizing:border-box;margin-bottom:16px">
+            <input type="tel" id="recMonto" placeholder="$0" oninput="fmtRecMonto(this)" style="width:100%;padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:14px;font-size:1.1rem;font-weight:700;color:#1e293b;background:#fff;box-sizing:border-box;margin-bottom:10px">
+            <!-- Monto ESTIMADO: no es el exacto; la comisión lo ajusta con el punto actualizado. -->
+            <label style="display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;padding:10px 12px;border:1.5px dashed #f59e0b;border-radius:12px;cursor:pointer;font-size:0.8rem;line-height:1.35;color:#1e293b">
+                <input type="checkbox" id="recEstimado" style="width:20px;height:20px;margin-top:1px;flex-shrink:0;accent-color:#f59e0b">
+                <span><b>≈ Monto estimado (no exacto)</b><br><span style="color:#64748b;font-size:0.92em">Puede faltar o sobrar un poco. Se ajustará cuando la comisión entregue el punto actualizado.</span></span>
+            </label>
 
             <p style="font-size:0.68em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Divisor <span style="font-size:0.85em;color:#cbd5e1;font-weight:600;text-transform:none;">(opcional)</span></p>
             <div id="recDivisorAviso" style="font-size:0.74em;color:#9a3412;background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:8px 10px;margin-bottom:8px;line-height:1.4">⚠️ <b>Es importante agregar el divisor.</b> Sin él no se calcula el valor del punto de esa noche. Si todavía no lo sabes, puedes dejarlo en blanco.</div>
@@ -1731,10 +1738,10 @@
 </div><!-- /appContainer -->
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
-<script src="supabase-api.js?v=207"></script>
+<script src="supabase-api.js?v=210"></script>
 <script src="qr-entrada.js"></script>
 <script src="den-resalta.js?v=1"></script>
-<script src="app.js?v=207"></script>
+<script src="app.js?v=208"></script>
 <script src="version.js?v=5"></script>
 
 

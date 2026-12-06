@@ -1916,6 +1916,29 @@
     // antes se calculaba en medio de refresh(), después de pintar el balance y
     // los movimientos, así que cualquier error en ese tramo dejaba el balance
     // en pantalla y el aviso sin pintar — que es justo lo que se veía.
+    // Noches del período actual (desde el día 15) cuya recaudación se cargó
+    // como MONTO ESTIMADO: el valor del punto de esas noches es aproximado y
+    // se ajustará cuando la comisión entregue el punto actualizado.
+    function _pintarEstimadosHome(recDataArr) {
+        const el = document.getElementById('estimadosAvisoHome');
+        if (!el) return;
+        try {
+            const hoy = new Date();
+            const ini = hoy.getDate() >= 15 ? new Date(hoy.getFullYear(), hoy.getMonth(), 15) : new Date(hoy.getFullYear(), hoy.getMonth() - 1, 15);
+            const iniISO = ini.getFullYear() + '-' + String(ini.getMonth() + 1).padStart(2, '0') + '-' + String(ini.getDate()).padStart(2, '0');
+            const noches = [...new Set((recDataArr || []).filter(r => r.estimado === true && String(r.fecha).substring(0, 10) >= iniISO)
+                .map(r => String(r.fecha).substring(0, 10)))].sort();
+            if (!noches.length) { el.innerHTML = ''; return; }
+            const osc = _temaEsOscuro();
+            const fmt = f => { const p = f.split('-'); return p[2] + '/' + p[1]; };
+            el.innerHTML = `<div style="margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1px solid ${osc ? 'rgba(251,191,36,0.45)' : '#fcd34d'};
+                background:${osc ? 'rgba(251,191,36,0.10)' : '#fffbeb'};color:${osc ? '#fde68a' : '#92400e'};font-size:13px;line-height:1.45;">
+                <b>≈ ${noches.length === 1 ? 'Una recaudación no fue el monto exacto' : noches.length + ' recaudaciones no fueron el monto exacto'}</b>
+                (${noches.map(fmt).join(', ')}).<br>
+                <span style="opacity:0.9">Se cargó un monto estimado. Tu valor del punto puede cambiar un poco: se ajustará cuando la comisión actualice el punto.</span></div>`;
+        } catch (e) { el.innerHTML = ''; }
+    }
+
     function _pintarFaltantesHome(recDataArr) {
         let dias = [];
         try {
@@ -2172,6 +2195,7 @@
             // de los movimientos, para que no dependa de que todo lo demás
             // termine sin errores.
             _pintarFaltantesHome(recData);
+            _pintarEstimadosHome(recData);
 
             // ── FASE 2: Notas en background (no bloquean el render) ─
             Promise.all([
@@ -3678,6 +3702,7 @@
             });
         }
         document.getElementById('recMonto').value = '';
+        { const _e = document.getElementById('recEstimado'); if (_e) _e.checked = false; }
         _ponerDivisorConocido();
         _pintarPuntosDivisor();
         if (_elF.dataset.divEnganche !== '1') {
@@ -3785,6 +3810,8 @@
                 registrado_por_nombre: (currentUser.Nombre + ' ' + currentUser.Apellido).trim()
             };
             if (divisorRaw > 0) payload.divisor = divisorRaw;
+            const _est = document.getElementById('recEstimado');
+            if (_est && _est.checked) payload.estimado = true;
             const res = await fetch(SCRIPT_URL_RECAUDACIONES, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -3797,7 +3824,8 @@
                     const _nom = (typeof getDisplayName === 'function') ? getDisplayName() : ((currentUser.Nombre || '') + ' ' + (currentUser.Apellido || '')).trim();
                     recPresAgrego(_nom, _recTipoSelected);
                 }
-                showToast('Recaudación registrada ✓', 'si te equivocaste en un monto, corrígelo en «Abrir Diario de Recaudación»');
+                if (json.aviso === 'SIN_COLUMNA_ESTIMADO') showToast('Recaudación registrada', 'pero SIN la marca de estimado: falta activar esa opción en la base');
+                else showToast('Recaudación registrada ✓', payload.estimado ? 'quedó como monto estimado: se ajustará cuando la comisión actualice el punto' : 'si te equivocaste en un monto, corrígelo en «Abrir Diario de Recaudación»');
                 cerrarModalRec();
             } else {
                 showToast('Error: ' + (json.error || 'No se pudo guardar'), 'error');
@@ -5742,7 +5770,7 @@ th { background:#f0f0f0; padding:2px; border-bottom:1px solid #ccc; }
             icon: 'add_circle',
             color: '#6366f1',
             title: 'Registrar la Recaudación del Día',
-            body: 'En el Balance hay un botón morado <b>"Recaudación del Día"</b>. Si no sabes cuánto fue cada área, usa <b>"Total General"</b> para registrar solo el total de la noche (una noche va por área <b>o</b> con total general, no las dos). El <b>divisor</b> es opcional pero importante: sin él no se calcula el valor del punto.<br><br>Sirve para registrar lo recaudado en la noche <b>directamente desde tu app</b>, aunque no tengas la app de Recaudaciones Diarias instalada.<br><br>Al tocarlo se abre un formulario donde eliges:<br><br>🏷️ <b>Categoría:</b> TarjetaMDA, EfectivoMDA, SalaDeJuegos o Bóveda.<br>📅 <b>Fecha</b> y 💵 <b>Monto</b> recaudado.<br>➗ <b>Divisor</b> (opcional): si no lo sabes, déjalo en blanco.<br><br>Arriba verás el <b>total de puntos</b> del reparto como dato de referencia.<br><br>📄 Dentro del mismo formulario hay un botón <b>"Abrir Diario de Recaudación"</b> que te lleva al <b>diario completo</b> de recaudaciones. Así entre todos mantienen la información al día.<br><br>✏️ <b>¿Te equivocaste en un monto?</b> Desde tu app solo se agregan registros: para <b>corregirlo o borrarlo</b>, entra en <b>"Abrir Diario de Recaudación"</b> y edítalo en el Historial.',
+            body: 'En el Balance hay un botón morado <b>"Recaudación del Día"</b>. Si no sabes cuánto fue cada área, usa <b>"Total General"</b> para registrar solo el total de la noche (una noche va por área <b>o</b> con total general, no las dos). El <b>divisor</b> es opcional pero importante: sin él no se calcula el valor del punto.<br><br>Sirve para registrar lo recaudado en la noche <b>directamente desde tu app</b>, aunque no tengas la app de Recaudaciones Diarias instalada.<br><br>Al tocarlo se abre un formulario donde eliges:<br><br>🏷️ <b>Categoría:</b> TarjetaMDA, EfectivoMDA, SalaDeJuegos o Bóveda.<br>📅 <b>Fecha</b> y 💵 <b>Monto</b> recaudado.<br>➗ <b>Divisor</b> (opcional): si no lo sabes, déjalo en blanco.<br><br>Arriba verás el <b>total de puntos</b> del reparto como dato de referencia.<br><br>📄 Dentro del mismo formulario hay un botón <b>"Abrir Diario de Recaudación"</b> que te lleva al <b>diario completo</b> de recaudaciones. Así entre todos mantienen la información al día.<br><br>≈ <b>¿No sabes el monto exacto?</b> Marca <b>"Monto estimado (no exacto)"</b>: queda registrado como aproximado y se ajustará cuando la comisión entregue el punto actualizado. Mientras tanto, en tu Balance verás un aviso de que esa recaudación no fue el monto exacto.<br><br>✏️ <b>¿Te equivocaste en un monto?</b> Desde tu app solo se agregan registros: para <b>corregirlo o borrarlo</b>, entra en <b>"Abrir Diario de Recaudación"</b> y edítalo en el Historial.',
             preview: `
               <div>
                 <div style="display:flex;gap:8px;margin-bottom:12px;">

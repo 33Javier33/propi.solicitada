@@ -1061,7 +1061,15 @@ async function _recHandler(url, options) {
             const _conf = await _recConflictoGeneral(b.fecha, b.tipo || 'Sin Tipo');
             if (_conf) return _mockRes({ success: false, error: _conf });
             const base = { id: crypto.randomUUID(), fecha: b.fecha, tipo: b.tipo || 'Sin Tipo', monto: Number(b.monto) || 0 };
+            // Monto ESTIMADO (no exacto): columna `recaudaciones.estimado`. Si la
+            // columna aún no existe, se guarda igual sin la marca y se avisa.
+            let _avisoEst = null;
+            if (b.estimado === true) base.estimado = true;
             let res = await dbRV.from('recaudaciones').insert({ ...base, registrado_por_id: b.registrado_por_id || null, registrado_por_nombre: b.registrado_por_nombre || null });
+            if (res.error && base.estimado && /estimado/i.test(String(res.error.message || ''))) {
+                delete base.estimado; _avisoEst = 'SIN_COLUMNA_ESTIMADO';
+                res = await dbRV.from('recaudaciones').insert({ ...base, registrado_por_id: b.registrado_por_id || null, registrado_por_nombre: b.registrado_por_nombre || null });
+            }
             // Si las columnas aún no existen en Supabase, reintentar sin ellas
             if (res.error && res.error.message && res.error.message.includes('registrado_por')) {
                 res = await dbRV.from('recaudaciones').insert(base);
@@ -1084,7 +1092,7 @@ async function _recHandler(url, options) {
                 const _quien = b.registrado_por_nombre || 'Socio (app)';
                 const _fmtM  = '$' + (Number(b.monto) || 0).toLocaleString('es-CL');
                 const _det   = 'Fecha: ' + (b.fecha || '') + ' | Tipo: ' + (b.tipo || 'Sin Tipo')
-                             + ' | Monto: ' + _fmtM
+                             + ' | Monto: ' + _fmtM + (b.estimado === true ? ' (ESTIMADO)' : '')
                              + (divVal > 0 ? ' | Divisor: ' + divVal : '');
                 dbSV.from('auditoria').insert({
                     usuario: _quien,
@@ -1105,7 +1113,7 @@ async function _recHandler(url, options) {
                   .catch(() => {});
             }
 
-            return _mockRes({ success: !res.error, error: res.error?.message });
+            return _mockRes({ success: !res.error, error: res.error?.message, aviso: _avisoEst });
         }
 
         case 'ping':

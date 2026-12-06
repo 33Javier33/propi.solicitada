@@ -343,6 +343,13 @@ git push -u origin main
 
 ## Historial de Cambios
 
+#### 2026-12-06 — Recaudación del Día: «monto estimado» y aviso en el Balance (SW v210)
+
+- En «Recaudación del Día», casilla **«≈ Monto estimado (no exacto)»**: el monto puede faltar o sobrar un poco y se ajustará cuando la comisión entregue el punto actualizado. Parte desmarcada cada vez que se abre.
+- **Aviso en el Balance** (`_pintarEstimadosHome`): si alguna recaudación del período actual (desde el 15) se cargó como estimada, aparece «Una recaudación no fue el monto exacto (fechas)… tu valor del punto puede cambiar un poco: se ajustará cuando la comisión actualice el punto».
+- Se guarda en la columna nueva `recaudaciones.estimado` (proyecto REC). Si la columna aún no existe, la recaudación se guarda igual (sin la marca) y se avisa. La auditoría anota «(ESTIMADO)».
+- La guía de ayuda (helpSlides) lo explica.
+
 #### 2026-11-30 — Montos con punto de miles también en 4 cifras (SW v209)
 
 - **Bug:** los campos de monto de «Recaudación del Día» y «Registro de Anticipo» se formateaban con `es-ES`, que no pone punto a los números de 4 cifras («$5000»). Ahora usan `es-CL` («$5.000»). La lectura ya tomaba solo los dígitos, así que el punto nunca se interpreta como decimal.
